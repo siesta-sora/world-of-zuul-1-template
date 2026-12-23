@@ -1,0 +1,85 @@
+﻿@startuml class-diagram
+set separator none
+title World of Zuul 样例工程 UML 类图
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam dpi 130
+skinparam class {
+  BackgroundColor #F7F9FC
+  BorderColor #2F5597
+  ArrowColor #2F5597
+}
+
+hide empty members
+
+package "cn.edu.whut.sept.zuul" {
+
+  class Main {
+    + {static} main(args : String[]) : void
+  }
+
+  class Game {
+    - parser : Parser
+    - currentRoom : Room
+    + Game()
+    - createRooms() : void
+    + play() : void
+    - printWelcome() : void
+    - processCommand(command : Command) : boolean
+    - printHelp() : void
+    - goRoom(command : Command) : void
+    - quit(command : Command) : boolean
+  }
+
+  class Parser {
+    - commands : CommandWords
+    - reader : Scanner
+    + Parser()
+    + getCommand() : Command
+    + showCommands() : void
+  }
+
+  class CommandWords {
+    - {static} validCommands : String[]
+    + CommandWords()
+    + isCommand(aString : String) : boolean
+    + showAll() : void
+  }
+
+  class Command {
+    - commandWord : String
+    - secondWord : String
+    + Command(firstWord : String, secondWord : String)
+    + getCommandWord() : String
+    + getSecondWord() : String
+    + isUnknown() : boolean
+    + hasSecondWord() : boolean
+  }
+
+  class Room {
+    - description : String
+    - exits : HashMap<String, Room>
+    + Room(description : String)
+    + setExit(direction : String, neighbor : Room) : void
+    + getShortDescription() : String
+    + getLongDescription() : String
+    - getExitString() : String
+    + getExit(direction : String) : Room
+  }
+}
+
+Main ..> Game : 创建并调用 play()
+Game --> Parser : parser
+Game --> Room : currentRoom
+Game ..> Command : 处理命令
+Game ..> Room : createRooms() 创建 5 个房间
+Parser --> CommandWords : commands
+Parser ..> Command : 创建
+Room --> "0..*" Room : exits
+
+note bottom of Parser : reader: java.util.Scanner（JDK 类，未展开）
+@enduml
