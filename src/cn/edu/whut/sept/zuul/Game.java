@@ -15,7 +15,10 @@ package cn.edu.whut.sept.zuul;
 
 public class Game
 {
+    /** 命令解析器，主循环每一轮通过它读取并解析用户输入。 */
     private Parser parser;
+
+    /** 玩家当前所在的房间，游戏开始时为 outside。 */
     private Room currentRoom;
 
     /**
@@ -32,16 +35,17 @@ public class Game
      */
     private void createRooms()
     {
+        // 5 个房间的局部引用，只有 currentRoom 会长期持有
         Room outside, theater, pub, lab, office;
 
-        // create the rooms
+        // create the rooms —— 创建 5 个房间，各带一句描述文字
         outside = new Room("outside the main entrance of the university");
         theater = new Room("in a lecture theater");
         pub = new Room("in the campus pub");
         lab = new Room("in a computing lab");
         office = new Room("in the computing admin office");
 
-        // initialise room exits
+        // initialise room exits —— 登记出口：每个方向单独调用 setExit
         outside.setExit("east", theater);
         outside.setExit("south", lab);
         outside.setExit("west", pub);
@@ -55,7 +59,7 @@ public class Game
 
         office.setExit("west", lab);
 
-        currentRoom = outside;  // start game outside
+        currentRoom = outside;  // start game outside —— 玩家从校门口开始
     }
 
     /**
@@ -67,7 +71,7 @@ public class Game
 
         // Enter the main command loop.  Here we repeatedly read commands and
         // execute them until the game is over.
-
+        // 主循环：每轮读取一条命令并处理，processCommand 返回 true 表示退出
         boolean finished = false;
         while (! finished) {
             Command command = parser.getCommand();
@@ -86,6 +90,7 @@ public class Game
         System.out.println("World of Zuul is a new, incredibly boring adventure game.");
         System.out.println("Type 'help' if you need help.");
         System.out.println();
+        // 打印起始房间的长描述（位置 + 出口）
         System.out.println(currentRoom.getLongDescription());
     }
 
@@ -98,11 +103,13 @@ public class Game
     {
         boolean wantToQuit = false;
 
+        // 不认识的命令：给出提示，继续游戏
         if(command.isUnknown()) {
             System.out.println("I don't know what you mean...");
             return false;
         }
 
+        // 按命令词分派到各自的处理方法
         String commandWord = command.getCommandWord();
         if (commandWord.equals("help")) {
             printHelp();
@@ -129,15 +136,19 @@ public class Game
         System.out.println("around at the university.");
         System.out.println();
         System.out.println("Your command words are:");
+        // 委托 CommandWords 打印合法命令词
         parser.showCommands();
     }
 
     /**
      * 执行go指令，向房间的指定方向出口移动，如果该出口连接了另一个房间，则会进入该房间，
      * 否则打印输出错误提示信息.
+     *
+     * @param command 用户输入的命令，第二个词为要去的方向
      */
     private void goRoom(Command command)
     {
+        // 只输入了 go，没有方向参数
         if(!command.hasSecondWord()) {
             // if there is no second word, we don't know where to go...
             System.out.println("Go where?");
@@ -146,13 +157,14 @@ public class Game
 
         String direction = command.getSecondWord();
 
-        // Try to leave current room.
+        // Try to leave current room. —— 查询当前房间在该方向的出口
         Room nextRoom = currentRoom.getExit(direction);
 
         if (nextRoom == null) {
             System.out.println("There is no door!");
         }
         else {
+            // 进入新房间并打印其描述
             currentRoom = nextRoom;
             System.out.println(currentRoom.getLongDescription());
         }
@@ -160,10 +172,13 @@ public class Game
 
     /**
      * 执行Quit指令，用户退出游戏。如果用户在命令中输入了其他参数，则进一步询问用户是否真的退出.
+     *
+     * @param command 用户输入的 quit 命令
      * @return 如果游戏需要退出则返回true，否则返回false.
      */
     private boolean quit(Command command)
     {
+        // quit 后还跟了别的词：不退出，仅提示
         if(command.hasSecondWord()) {
             System.out.println("Quit what?");
             return false;
