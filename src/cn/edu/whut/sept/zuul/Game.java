@@ -13,6 +13,9 @@
  */
 package cn.edu.whut.sept.zuul;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class Game
 {
     /** 命令解析器，主循环每一轮通过它读取并解析用户输入。 */
@@ -21,13 +24,28 @@ public class Game
     /** 玩家当前所在的房间，游戏开始时为 outside。 */
     private Room currentRoom;
 
+    /** 命令分派表：将命令词映射到对应的 {@link CommandHandler} 实现。 */
+    private Map<String, CommandHandler> commandHandlers;
+
     /**
-     * 创建游戏并初始化内部数据和解析器.
+     * 创建游戏并初始化内部数据、解析器和命令分派表.
      */
     public Game()
     {
         createRooms();
         parser = new Parser();
+        commandHandlers = new HashMap<>();
+        registerCommands();
+    }
+
+    /**
+     * 向命令分派表注册游戏支持的所有命令处理器.
+     */
+    private void registerCommands()
+    {
+        commandHandlers.put("help", new HelpCommand());
+        commandHandlers.put("go", new GoCommand());
+        commandHandlers.put("quit", new QuitCommand());
     }
 
     /**
@@ -99,92 +117,48 @@ public class Game
      * @param command 待处理的游戏指令，由解析器从用户输入内容生成.
      * @return 如果执行的是游戏结束指令，则返回true，否则返回false.
      */
-    private boolean processCommand(Command command)
+    boolean processCommand(Command command)
     {
-        boolean wantToQuit = false;
-
         // 不认识的命令：给出提示，继续游戏
         if(command.isUnknown()) {
             System.out.println("I don't know what you mean...");
             return false;
         }
 
-        // 按命令词分派到各自的处理方法
-        String commandWord = command.getCommandWord();
-        if (commandWord.equals("help")) {
-            printHelp();
-        }
-        else if (commandWord.equals("go")) {
-            goRoom(command);
-        }
-        else if (commandWord.equals("quit")) {
-            wantToQuit = quit(command);
-        }
-        // else command not recognised.
-        return wantToQuit;
-    }
-
-    // implementations of user commands:
-
-    /**
-     * 执行help指令，在终端打印游戏帮助信息.
-     * 此处会输出游戏中用户可以输入的命令列表
-     */
-    private void printHelp()
-    {
-        System.out.println("You are lost. You are alone. You wander");
-        System.out.println("around at the university.");
-        System.out.println();
-        System.out.println("Your command words are:");
-        // 委托 CommandWords 打印合法命令词
-        parser.showCommands();
-    }
-
-    /**
-     * 执行go指令，向房间的指定方向出口移动，如果该出口连接了另一个房间，则会进入该房间，
-     * 否则打印输出错误提示信息.
-     *
-     * @param command 用户输入的命令，第二个词为要去的方向
-     */
-    private void goRoom(Command command)
-    {
-        // 只输入了 go，没有方向参数
-        if(!command.hasSecondWord()) {
-            // if there is no second word, we don't know where to go...
-            System.out.println("Go where?");
-            return;
-        }
-
-        String direction = command.getSecondWord();
-
-        // Try to leave current room. —— 查询当前房间在该方向的出口
-        Room nextRoom = currentRoom.getExit(direction);
-
-        if (nextRoom == null) {
-            System.out.println("There is no door!");
-        }
-        else {
-            // 进入新房间并打印其描述
-            currentRoom = nextRoom;
-            System.out.println(currentRoom.getLongDescription());
-        }
-    }
-
-    /**
-     * 执行Quit指令，用户退出游戏。如果用户在命令中输入了其他参数，则进一步询问用户是否真的退出.
-     *
-     * @param command 用户输入的 quit 命令
-     * @return 如果游戏需要退出则返回true，否则返回false.
-     */
-    private boolean quit(Command command)
-    {
-        // quit 后还跟了别的词：不退出，仅提示
-        if(command.hasSecondWord()) {
-            System.out.println("Quit what?");
+        // 从命令分派表中查找对应处理器并执行
+        CommandHandler handler = commandHandlers.get(command.getCommandWord());
+        if (handler == null) {
+            System.out.println("I don't know what you mean...");
             return false;
         }
-        else {
-            return true;  // signal that we want to quit
-        }
+        return handler.execute(this, command);
+    }
+
+    /**
+     * 返回玩家当前所在的房间.
+     *
+     * @return 当前房间对象
+     */
+    public Room getCurrentRoom()
+    {
+        return currentRoom;
+    }
+
+    /**
+     * 更新玩家当前所在的房间.
+     *
+     * @param room 新的当前房间
+     */
+    public void setCurrentRoom(Room room)
+    {
+        this.currentRoom = room;
+    }
+
+    /**
+     * 在终端打印当前所有合法命令词.
+     */
+    public void showCommands()
+    {
+        parser.showCommands();
     }
 }
