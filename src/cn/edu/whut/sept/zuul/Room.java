@@ -1,7 +1,10 @@
 package cn.edu.whut.sept.zuul;
 
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Set;
 
 /**
  * 表示游戏中的一个房间。
@@ -17,8 +20,11 @@ public class Room
     /** 出口表：方向（如 {@code "east"}）到相邻房间的映射。 */
     private HashMap<String, Room> exits;
 
+    /** 房间内当前放置的物品列表。 */
+    private List<Item> items;
+
     /**
-     * 创建一个没有出口的房间。
+     * 创建一个没有出口且没有物品的房间。
      *
      * @param description 房间的描述文字
      */
@@ -26,6 +32,7 @@ public class Room
     {
         this.description = description;
         exits = new HashMap<>();
+        items = new ArrayList<>();
     }
 
     /**
@@ -50,13 +57,72 @@ public class Room
     }
 
     /**
-     * 返回房间的长描述：先说明玩家所在位置，再列出所有出口。
+     * 向房间中放置一件物品。
      *
-     * @return 形如 {@code "You are ... .\nExits: west east"} 的文本
+     * @param item 要放置的物品，为 {@code null} 时忽略
+     */
+    public void addItem(Item item)
+    {
+        if (item != null) {
+            items.add(item);
+        }
+    }
+
+    /**
+     * 返回房间内当前物品的只读列表。
+     *
+     * @return 物品列表的不可修改视图
+     */
+    public List<Item> getItems()
+    {
+        return Collections.unmodifiableList(items);
+    }
+
+    /**
+     * 按名称从房间中查找并移除一件物品。
+     *
+     * @param name 物品名称（不区分大小写）
+     * @return 找到并移除的物品；若房间内没有该物品则返回 {@code null}
+     */
+    public Item removeItem(String name)
+    {
+        if (name == null) {
+            return null;
+        }
+        for (int i = 0; i < items.size(); i++) {
+            if (items.get(i).getName().equalsIgnoreCase(name)) {
+                return items.remove(i);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 返回房间的长描述：先说明玩家所在位置，再列出所有出口及房间内物品。
+     *
+     * @return 包含位置、出口和物品的多行描述文本
      */
     public String getLongDescription()
     {
-        return "You are " + description + ".\n" + getExitString();
+        return "You are " + description + ".\n" + getExitString() + "\n" + getItemsString();
+    }
+
+    /**
+     * 拼接当前房间内所有物品的名称与重量。
+     *
+     * @return 以 {@code "Items:"} 开头的字符串；无物品时返回 {@code "Items: none"}
+     */
+    public String getItemsString()
+    {
+        if (items.isEmpty()) {
+            return "Items: none";
+        }
+        StringBuilder sb = new StringBuilder("Items:");
+        for (Item item : items) {
+            sb.append(" ").append(item.getName())
+              .append("(").append(item.getWeight()).append(")");
+        }
+        return sb.toString();
     }
 
     /**

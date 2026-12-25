@@ -46,6 +46,7 @@ public class Game
         commandHandlers.put("help", new HelpCommand());
         commandHandlers.put("go", new GoCommand());
         commandHandlers.put("quit", new QuitCommand());
+        commandHandlers.put("look", new LookCommand());
     }
 
     /**
@@ -76,6 +77,13 @@ public class Game
         lab.setExit("east", office);
 
         office.setExit("west", lab);
+
+        // 在各房间放置初始物品
+        outside.addItem(new Item("map", "a campus map", 1));
+        theater.addItem(new Item("notebook", "a lecture notebook", 2));
+        pub.addItem(new Item("mug", "a ceramic coffee mug", 2));
+        lab.addItem(new Item("laptop", "an old lab laptop", 5));
+        office.addItem(new Item("key", "a brass master key", 1));
 
         currentRoom = outside;  // start game outside —— 玩家从校门口开始
     }
