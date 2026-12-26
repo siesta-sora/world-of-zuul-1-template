@@ -20,11 +20,14 @@ import java.util.Map;
 
 public class Game
 {
+    /** 默认玩家最大负重上限。 */
+    private static final int DEFAULT_MAX_WEIGHT = 5;
+
     /** 命令解析器，主循环每一轮通过它读取并解析用户输入。 */
     private Parser parser;
 
-    /** 玩家当前所在的房间，游戏开始时为 outside。 */
-    private Room currentRoom;
+    /** 当前游戏玩家（保存姓名、所在房间与随身物品）。 */
+    private Player player;
 
     /** 走过的房间历史栈，用于 {@code back} 命令逐层回退。 */
     private Deque<Room> roomHistory;
@@ -33,10 +36,11 @@ public class Game
     private Map<String, CommandHandler> commandHandlers;
 
     /**
-     * 创建游戏并初始化内部数据、解析器和命令分派表.
+     * 创建游戏并初始化内部数据、玩家、解析器和命令分派表.
      */
     public Game()
     {
+        player = new Player("Adventurer", DEFAULT_MAX_WEIGHT);
         createRooms();
         parser = new Parser();
         roomHistory = new ArrayDeque<>();
@@ -54,6 +58,9 @@ public class Game
         commandHandlers.put("quit", new QuitCommand());
         commandHandlers.put("look", new LookCommand());
         commandHandlers.put("back", new BackCommand());
+        commandHandlers.put("take", new TakeCommand());
+        commandHandlers.put("drop", new DropCommand());
+        commandHandlers.put("items", new ItemsCommand());
     }
 
     /**
@@ -92,7 +99,7 @@ public class Game
         lab.addItem(new Item("laptop", "an old lab laptop", 5));
         office.addItem(new Item("key", "a brass master key", 1));
 
-        currentRoom = outside;  // start game outside —— 玩家从校门口开始
+        player.setCurrentRoom(outside);  // start game outside —— 玩家从校门口开始
     }
 
     /**
@@ -123,8 +130,8 @@ public class Game
         System.out.println("World of Zuul is a new, incredibly boring adventure game.");
         System.out.println("Type 'help' if you need help.");
         System.out.println();
-        // 打印起始房间的长描述（位置 + 出口）
-        System.out.println(currentRoom.getLongDescription());
+        // 打印起始房间的长描述（位置 + 出口 + 物品）
+        System.out.println(player.getCurrentRoom().getLongDescription());
     }
 
     /**
@@ -150,13 +157,23 @@ public class Game
     }
 
     /**
+     * 返回当前游戏玩家对象.
+     *
+     * @return 玩家对象
+     */
+    public Player getPlayer()
+    {
+        return player;
+    }
+
+    /**
      * 返回玩家当前所在的房间.
      *
      * @return 当前房间对象
      */
     public Room getCurrentRoom()
     {
-        return currentRoom;
+        return player.getCurrentRoom();
     }
 
     /**
@@ -166,7 +183,7 @@ public class Game
      */
     public void setCurrentRoom(Room room)
     {
-        this.currentRoom = room;
+        player.setCurrentRoom(room);
     }
 
     /**
@@ -177,8 +194,8 @@ public class Game
     public void moveTo(Room nextRoom)
     {
         if (nextRoom != null) {
-            roomHistory.push(currentRoom);
-            currentRoom = nextRoom;
+            roomHistory.push(player.getCurrentRoom());
+            player.setCurrentRoom(nextRoom);
         }
     }
 
@@ -192,7 +209,7 @@ public class Game
         if (roomHistory.isEmpty()) {
             return false;
         }
-        currentRoom = roomHistory.pop();
+        player.setCurrentRoom(roomHistory.pop());
         return true;
     }
 

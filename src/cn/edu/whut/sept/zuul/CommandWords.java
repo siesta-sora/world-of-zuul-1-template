@@ -3,14 +3,15 @@ package cn.edu.whut.sept.zuul;
 /**
  * 保存游戏支持的全部命令词，并提供查询与显示。
  *
- * <p>当前支持的命令为 {@code go}、{@code quit}、{@code help}、{@code look}、{@code back}。
+ * <p>当前支持的命令为 {@code go}、{@code quit}、{@code help}、{@code look}、{@code back}、
+ * {@code take}、{@code drop}、{@code items}。
  * 新增命令时必须在这里登记，否则 {@link Parser} 会把它当作未知命令处理。</p>
  */
 public class CommandWords
 {
     /** 合法命令词列表。 */
     private static final String[] validCommands = {
-            "go", "quit", "help", "look", "back"
+            "go", "quit", "help", "look", "back", "take", "drop", "items"
     };
 
     /**

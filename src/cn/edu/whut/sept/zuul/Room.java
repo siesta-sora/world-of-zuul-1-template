@@ -79,6 +79,39 @@ public class Room
     }
 
     /**
+     * 按名称查找房间内的物品（不移除）。
+     *
+     * @param name 物品名称（不区分大小写）
+     * @return 找到的物品；若房间内没有该物品则返回 {@code null}
+     */
+    public Item getItem(String name)
+    {
+        if (name == null) {
+            return null;
+        }
+        for (Item item : items) {
+            if (item.getName().equalsIgnoreCase(name)) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 计算房间内所有物品的总重量。
+     *
+     * @return 房间物品总重量
+     */
+    public int getTotalItemsWeight()
+    {
+        int total = 0;
+        for (Item item : items) {
+            total += item.getWeight();
+        }
+        return total;
+    }
+
+    /**
      * 按名称从房间中查找并移除一件物品。
      *
      * @param name 物品名称（不区分大小写）
