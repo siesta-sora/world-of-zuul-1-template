@@ -27,7 +27,7 @@ public class GoCommand implements CommandHandler
             System.out.println("There is no door!");
         }
         else {
-            game.setCurrentRoom(nextRoom);
+            game.moveTo(nextRoom);
             System.out.println(nextRoom.getLongDescription());
         }
         return false;

@@ -13,6 +13,8 @@
  */
 package cn.edu.whut.sept.zuul;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -24,6 +26,9 @@ public class Game
     /** 玩家当前所在的房间，游戏开始时为 outside。 */
     private Room currentRoom;
 
+    /** 走过的房间历史栈，用于 {@code back} 命令逐层回退。 */
+    private Deque<Room> roomHistory;
+
     /** 命令分派表：将命令词映射到对应的 {@link CommandHandler} 实现。 */
     private Map<String, CommandHandler> commandHandlers;
 
@@ -34,6 +39,7 @@ public class Game
     {
         createRooms();
         parser = new Parser();
+        roomHistory = new ArrayDeque<>();
         commandHandlers = new HashMap<>();
         registerCommands();
     }
@@ -47,6 +53,7 @@ public class Game
         commandHandlers.put("go", new GoCommand());
         commandHandlers.put("quit", new QuitCommand());
         commandHandlers.put("look", new LookCommand());
+        commandHandlers.put("back", new BackCommand());
     }
 
     /**
@@ -160,6 +167,33 @@ public class Game
     public void setCurrentRoom(Room room)
     {
         this.currentRoom = room;
+    }
+
+    /**
+     * 移动到下一个房间，并将原房间压入历史栈以支持 {@code back} 回退.
+     *
+     * @param nextRoom 要进入的目标房间
+     */
+    public void moveTo(Room nextRoom)
+    {
+        if (nextRoom != null) {
+            roomHistory.push(currentRoom);
+            currentRoom = nextRoom;
+        }
+    }
+
+    /**
+     * 从历史栈弹出上一个房间并回退.
+     *
+     * @return 成功回退返回 {@code true}；若已在起点（历史栈为空）返回 {@code false}
+     */
+    public boolean goBack()
+    {
+        if (roomHistory.isEmpty()) {
+            return false;
+        }
+        currentRoom = roomHistory.pop();
+        return true;
     }
 
     /**
